@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Unknown-Aware Rejection Explained",
+    "authority": "AgroShield AI Research Protocol",
+    "content": "AgroShield AI combines YOLOv8n class confidence with intermediate feature-embedding cosine distance against known pest prototypes. If confidence is low or feature distance exceeds the calibrated threshold, the insect is flagged as Unknown or Uncertain so beneficial insects like ladybird beetles or honeybees are never misclassified into chemical spray recommendations."
+  },
+  {
+    "title": "Telugu IPM Summary (తెలుగు)",
+    "authority": "PJTSAU / ANGRAU Extension",
+    "content": "సమగ్ర సస్యరక్షణ (IPM) లో భాగంగా ముందుగా పొలం పర్యవేక్షణ, లింగాకర్షక బుట్టలు, జీవ నియంత్రణ (ట్రైకోగ్రామా, వేప నూనె, Bt) పద్ధతులను పాటించాలి. గుర్తుతెలియని పురుగులు లేదా మిత్రపురుగులు కనిపించినప్పుడు రసాయన మందులు వాడకూడదు; వ్యవసాయ నిపుణులను సంప్రదించాలి."
+  },
+  {
+    "title": "Hindi IPM Summary (हिन्दी)",
+    "authority": "ICAR / NIPHM Extension",
+    "content": "एकीकृत कीट प्रबंधन (IPM) में पहले निगरानी, फेरोमोन ट्रैप, और जैविक नियंत्रण (ट्राइकोग्रामा, नीम का तेल, Bt) को प्राथमिकता दी जाती है। यदि कोई अज्ञात या लाभकारी कीट दिखे, तो रासायनिक कीटनाशक का उपयोग न करें और कृषि विशेषज्ञ से सलाह लें।"
+  }
+]

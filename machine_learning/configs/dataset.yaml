@@ -1,0 +1,19 @@
+# AgroShield AI Dataset Configuration (YOLO format)
+# Populate images/ and labels/ using machine_learning/scripts/prepare_dataset.py
+path: ../dataset
+train: images/train
+val: images/val
+test: images/test
+
+nc: 10
+names:
+  0: Fall Armyworm (Spodoptera frugiperda)
+  1: Cotton Bollworm (Helicoverpa armigera)
+  2: Brown Planthopper (Nilaparvata lugens)
+  3: Whitefly (Bemisia tabaci)
+  4: Cotton Aphid (Aphis gossypii)
+  5: Rice Yellow Stem Borer (Scirpophaga incertulas)
+  6: Diamondback Moth (Plutella xylostella)
+  7: Onion Thrips (Thrips tabaci)
+  8: Red Cotton Bug (Dysdercus koenigii)
+  9: Rice Leaf Folder (Cnaphalocrocis medinalis)

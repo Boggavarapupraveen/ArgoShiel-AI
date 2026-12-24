@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Databases & Storage
+*.db
+*.sqlite
+*.sqlite3
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backend/storage/reports/*
+!backend/storage/reports/.gitkeep
+
+# ML Weights & Large Datasets
+machine_learning/dataset/images/
+machine_learning/dataset/labels/
+machine_learning/dataset/unknown_validation/
+machine_learning/dataset/unknown_test/
+machine_learning/weights/*.pt
+machine_learning/weights/*.onnx
+machine_learning/weights/*.engine
+machine_learning/weights/*.tflite
+machine_learning/results/runs/
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+*.log
