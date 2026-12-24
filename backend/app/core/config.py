@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     RATE_LIMIT_PER_MINUTE: int = 60
     EDGE_DEVICE_SECRET: str = "dev-edge-secret"
 
+    SERPAPI_ENDPOINT: str = "https://serpapi.com/search?engine=yandex_images"
+    SERPAPI_API_KEY: str = ""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
