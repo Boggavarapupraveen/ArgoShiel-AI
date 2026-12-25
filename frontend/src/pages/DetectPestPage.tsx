@@ -25,10 +25,6 @@ export const DetectPestPage: React.FC = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [cropType, setCropType] = useState('');
   const [customCrop, setCustomCrop] = useState('');
-  const [growthStage, setGrowthStage] = useState('');
-  const [district, setDistrict] = useState('');
-  const [symptoms, setSymptoms] = useState('');
-  const [affectedArea, setAffectedArea] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<DetectionSession[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
@@ -77,10 +73,6 @@ export const DetectPestPage: React.FC = () => {
         const fd = new FormData();
         fd.append('file', files[0]);
         if (resolvedCrop) fd.append('crop_type', resolvedCrop);
-        if (growthStage) fd.append('growth_stage', growthStage);
-        if (district) fd.append('district', district);
-        if (symptoms) fd.append('observed_symptoms', symptoms);
-        if (affectedArea) fd.append('affected_area_pct', affectedArea);
         const { data } = await api.post('/detect/image', fd);
         setResults([data]);
         setActiveIdx(0);
@@ -106,9 +98,8 @@ export const DetectPestPage: React.FC = () => {
     try {
       await api.post('/expert/requests', {
         session_id: sessionId,
-        farmer_notes: symptoms || 'Requested review from detection screen',
-        crop_type: cropType || undefined,
-        district: district || undefined,
+        farmer_notes: 'Requested review from detection screen',
+        crop_type: (cropType === 'Other / Custom Crop' ? customCrop.trim() : cropType) || undefined,
       });
       showToast('Expert consultation request submitted!');
     } catch {
@@ -175,7 +166,7 @@ export const DetectPestPage: React.FC = () => {
           </div>
 
           <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-bold">Optional Field Context</h2>
+            <h2 className="text-sm font-bold">Select Crop Type</h2>
             <div className="mt-4 space-y-3 text-sm">
               <select
                 value={cropType}
@@ -199,32 +190,6 @@ export const DetectPestPage: React.FC = () => {
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
                 />
               )}
-              <input
-                placeholder="Growth Stage (e.g., Vegetative, Flowering)"
-                value={growthStage}
-                onChange={(e) => setGrowthStage(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
-              <input
-                placeholder="District (e.g., Guntur, Warangal)"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
-              <input
-                type="number"
-                placeholder="Estimated Affected Area (%)"
-                value={affectedArea}
-                onChange={(e) => setAffectedArea(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
-              <textarea
-                placeholder="Observed crop symptoms..."
-                rows={2}
-                value={symptoms}
-                onChange={(e) => setSymptoms(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"
-              />
               <button
                 onClick={runDetection}
                 disabled={loading}
