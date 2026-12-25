@@ -20,8 +20,21 @@ export const LoginPage: React.FC = () => {
       await login(email, password);
       showToast('Welcome back to AgroShield AI!');
       navigate('/dashboard');
-    } catch {
-      showToast('Invalid email or password', 'error');
+    } catch (err: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const status = (err as any)?.response?.status;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const detail = (err as any)?.response?.data?.detail;
+      if (status === 405 || status === 404) {
+        showToast(
+          'Backend API is not connected on this URL yet. Deploy backend/Dockerfile on Render and set VITE_API_BASE_URL in Vercel.',
+          'error'
+        );
+      } else if (typeof detail === 'string') {
+        showToast(detail, 'error');
+      } else {
+        showToast('Invalid email or password', 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -109,8 +122,21 @@ export const RegisterPage: React.FC = () => {
       await register(form);
       showToast('Account created successfully!');
       navigate('/dashboard');
-    } catch {
-      showToast('Registration failed. Check email or password (min 8 chars).', 'error');
+    } catch (err: unknown) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const status = (err as any)?.response?.status;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const detail = (err as any)?.response?.data?.detail;
+      if (status === 405 || status === 404) {
+        showToast(
+          'Backend API is not connected on this URL yet. Deploy backend/Dockerfile on Render and set VITE_API_BASE_URL in Vercel.',
+          'error'
+        );
+      } else if (typeof detail === 'string') {
+        showToast(detail, 'error');
+      } else {
+        showToast('Registration failed. Check email or password (min 8 chars).', 'error');
+      }
     } finally {
       setLoading(false);
     }
