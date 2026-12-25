@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   UploadCloud,
@@ -32,6 +32,33 @@ export const DetectPestPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<DetectionSession[]>([]);
   const [activeIdx, setActiveIdx] = useState(0);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [solution, setSolution] = useState<any>(null);
+  const [solutionLoading, setSolutionLoading] = useState(false);
+
+  const active = results[activeIdx];
+
+  useEffect(() => {
+    if (!active) {
+      setSolution(null);
+      return;
+    }
+    const label = active.objects[0]?.label || '';
+    if (!label || active.decision_state === 'no_insect_detected') {
+      setSolution(null);
+      return;
+    }
+    setSolutionLoading(true);
+    api
+      .post('/recommendations', {
+        pest_common_name: label,
+        crop_name: active.crop_type || null,
+        decision_state: active.decision_state,
+      })
+      .then((res) => setSolution(res.data))
+      .catch(() => setSolution(null))
+      .finally(() => setSolutionLoading(false));
+  }, [active]);
 
   const handleFiles = (selected: FileList | null) => {
     if (!selected) return;
@@ -98,7 +125,6 @@ export const DetectPestPage: React.FC = () => {
     a.click();
   };
 
-  const active = results[activeIdx];
 
   return (
     <div className="space-y-6">
@@ -314,6 +340,92 @@ export const DetectPestPage: React.FC = () => {
               </table>
             </div>
           )}
+
+          {/* Inline Detected Pest / Disease & Solution Card */}
+          <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
+            <h2 className="text-base font-bold flex items-center gap-2 text-[#166534] dark:text-emerald-400">
+              <FlaskConical className="h-5 w-5" />
+              Detected Issue &amp; Recommended Solution
+            </h2>
+
+            {solutionLoading ? (
+              <p className="mt-3 text-sm text-slate-500">Loading verified solution...</p>
+            ) : active.decision_state === 'no_insect_detected' ? (
+              <div className="mt-3 space-y-2 text-sm text-slate-700 dark:text-slate-300">
+                <p className="font-semibold">No pest or insect detected in this image.</p>
+                <p>If your crop leaves show spots, yellowing, or wilting, upload a closer well-lit photo of the affected leaf or insect, or describe the symptoms to AgroBot.</p>
+              </div>
+            ) : solution?.ipm_recommendations ? (
+              <div className="mt-3 space-y-3 text-sm">
+                <div>
+                  <p className="font-bold text-base">
+                    {solution.ipm_recommendations.pest_common_name}{' '}
+                    <span className="text-xs font-normal italic text-slate-500">
+                      ({solution.ipm_recommendations.scientific_name})
+                    </span>
+                  </p>
+                  {solution.ipm_recommendations.economic_threshold && (
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                      <strong>Economic Threshold (ETL):</strong> {solution.ipm_recommendations.economic_threshold}
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">Preventive Measures</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      {(solution.ipm_recommendations.preventive_measures || []).map((item: string) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">Biological Control (Recommended First)</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      {(solution.ipm_recommendations.biological_control || []).map((item: string) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Cultural Control</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      {(solution.ipm_recommendations.cultural_control || []).map((item: string) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Mechanical Control</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      {(solution.ipm_recommendations.mechanical_control || []).map((item: string) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                  <strong>Safety Note:</strong> {solution.safety_notice}
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Source: {solution.ipm_recommendations.source_reference}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 space-y-2 text-sm text-amber-900 dark:text-amber-200">
+                <p className="font-semibold">
+                  {solution?.safety_notice || 'Unknown or uncertain insect detected. Chemical treatment is not recommended without further identification.'}
+                </p>
+                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                  <li>Do <strong>not</strong> spray broad-spectrum pesticides — this insect may be a beneficial pollinator or predator.</li>
+                  <li>Retake a sharper close-up photo in natural daylight if blurry or dark.</li>
+                  <li>Click <strong>Request Expert Review</strong> below to get a verified identification and solution from an agricultural officer.</li>
+                </ul>
+              </div>
+            )}
+          </div>
 
           {/* Action Buttons */}
           <div className="flex flex-wrap gap-3">
