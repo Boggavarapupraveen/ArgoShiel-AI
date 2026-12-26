@@ -33,7 +33,9 @@ LABELS: Dict[str, Dict[str, str]] = {
         "images_heading": "2. Visual Evidence",
         "orig_img": "Original Uploaded Image",
         "ann_img": "Annotated Detection Image",
-        "objects_heading": "3. Detection Metrics",
+        "objects_heading": "3. Detection Metrics & Damage Estimation",
+        "severity_label": "Estimated Damage / Severity",
+        "quality_label": "Image Quality (Laplacian Score)",
         "details_heading": "4. Pest / Disease Details",
         "candidate_note": "(Closest Match — Confirm Identification)",
         "identification": "Identification",
@@ -310,6 +312,45 @@ def generate_detection_pdf(
             )
         )
         el.append(ot)
+        el.append(Spacer(1, 6))
+
+        # Damage / Severity & Image Quality Table
+        from .blur_detection import calculate_blur_score
+        from .severity import estimate_severity
+        import cv2
+        if orig_exists:
+            raw_im = cv2.imread(session.original_image_path)
+            if raw_im is not None:
+                qual = calculate_blur_score(raw_im)
+                sev = estimate_severity(
+                    len(session.objects),
+                    [[o.bbox_x1, o.bbox_y1, o.bbox_x2, o.bbox_y2] for o in session.objects],
+                    raw_im.shape,
+                )
+                dq_tbl = Table(
+                    [
+                        [
+                            Paragraph(f"<b>{L.get('severity_label', 'Estimated Damage / Severity')}</b>", cell_bold),
+                            Paragraph(f"<b>{sev['level']}</b> — {sev['relative_area_pct']}% area coverage ({sev['insect_count']} insect(s)). {sev['basis']}", cell),
+                        ],
+                        [
+                            Paragraph(f"<b>{L.get('quality_label', 'Image Quality (Laplacian)')}</b>", cell_bold),
+                            Paragraph(f"<b>{qual['quality_status']}</b> — score: {qual['blur_score']}", cell),
+                        ],
+                    ],
+                    colWidths=[width * 0.30, width * 0.70],
+                )
+                dq_tbl.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (0, -1), LIGHT_BG),
+                            ("GRID", (0, 0), (-1, -1), 0.5, BORDER),
+                            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                            ("PADDING", (0, 0), (-1, -1), 5),
+                        ]
+                    )
+                )
+                el.append(dq_tbl)
         el.append(Spacer(1, 8))
 
     # 4. Full Pest Details Table + 5. IPM Solution Table + 6. Pros/Cons Comparison Table

@@ -78,7 +78,60 @@ def get_recommendations(payload: RecommendationRequest, db: Session = Depends(ge
                 "Unknown or uncertain insect detected. This insect could be an unseen pest or a beneficial species. "
                 "Chemical treatment is not recommended without further identification."
             ),
-            "ipm_recommendations": None,
+            "ipm_recommendations": {
+                "pest_common_name": "Unknown / Unverified Insect" if payload.decision_state == "unknown_insect" else "No Insect Detected",
+                "scientific_name": "Pending Expert Identification",
+                "is_uncertain_candidate": True,
+                "affected_crops": [payload.crop_name] if payload.crop_name else [],
+                "identification_characteristics": "Could not be matched confidently to a trained pest class.",
+                "life_cycle": "Pending confirmed identification by an agricultural expert.",
+                "typical_damage": "Cannot confirm pest-specific damage from an unknown insect. Scout surrounding plants for leaf holes, curling, honeydew, or hopper burn.",
+                "symptoms": "Observe whether leaves show chewing, sucking/yellowing, or wilting symptoms before taking action.",
+                "monitoring_techniques": "Use yellow/blue sticky traps and pheromone traps; inspect 20 random plants per acre early in the morning.",
+                "economic_threshold": "Do not apply chemical sprays until an agricultural officer confirms the pest exceeds ETL.",
+                "preventive_measures": [
+                    "Keep field bunds free of weed hosts",
+                    "Install light traps or sticky traps for continuous monitoring",
+                    "Maintain balanced nitrogen fertilizer and proper plant spacing",
+                ],
+                "cultural_control": [
+                    "Retake a clearer close-up photo in natural daylight",
+                    "Inspect undersides of leaves and stems for egg masses or early larvae",
+                ],
+                "mechanical_control": [
+                    "Hand-pick visible unknown larvae/beetles into a container for expert review",
+                    "Prune isolated heavily damaged leaves if present",
+                ],
+                "biological_control": [
+                    "Conserve beneficial predators (ladybird beetles, spiders, mirid bugs, honeybees)",
+                    "Avoid broad-spectrum chemical sprays until species is confirmed",
+                ],
+                "chemical_control_notes": "Chemical spray strictly disabled for unknown/unverified insects. Request Expert Review below.",
+                "source_reference": "ICAR-NBAIR & NIPHM Safe IPM Protocol",
+                "advantages_disadvantages": {
+                    "biological_ipm": {
+                        "advantages": [
+                            "Protects beneficial pollinators (honeybees) and natural predators.",
+                            "Zero chemical residue risk on crops, soil, or water.",
+                            "Safe to apply immediately while awaiting expert confirmation.",
+                        ],
+                        "disadvantages": [
+                            "Does not rapidly eliminate heavy confirmed pest outbreaks.",
+                            "Requires regular field scouting and photo monitoring.",
+                        ],
+                    },
+                    "chemical_spray": {
+                        "advantages": [
+                            "Effective ONLY after the exact pest species and Economic Threshold (ETL) are confirmed.",
+                        ],
+                        "disadvantages": [
+                            "Spraying blindly on an unknown insect can kill beneficial species and pollinators.",
+                            "Wastes money and accelerates pest resistance.",
+                            "Creates unnecessary chemical residue and safety hazards.",
+                        ],
+                    },
+                },
+            },
             "verified_products": [],
         }
 

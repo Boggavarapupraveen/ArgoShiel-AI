@@ -340,7 +340,7 @@ export const DetectPestPage: React.FC = () => {
           </div>
 
           {/* Telemetry & Detected Objects */}
-          <div className="grid gap-4 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border bg-white p-3.5 text-sm dark:border-slate-800 dark:bg-slate-900">
               <p className="text-xs text-slate-500">Insects Detected</p>
               <p className="font-bold text-lg">{active.insect_count}</p>
@@ -358,6 +358,65 @@ export const DetectPestPage: React.FC = () => {
               <p className="font-bold text-xs mt-1">{new Date(active.created_at).toLocaleString()}</p>
             </div>
           </div>
+
+          {/* Damage / Severity Estimation & Image Quality Card */}
+          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+          {((active as any).severity || (active as any).image_quality) && (
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              {(active as any).severity && (
+                <div className="rounded-2xl border border-emerald-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase text-slate-500">Estimated Damage / Severity Level</p>
+                    <span
+                      className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                        (active as any).severity.level === 'HIGH'
+                          ? 'bg-red-100 text-red-700'
+                          : // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                          (active as any).severity.level === 'MEDIUM'
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      {(active as any).severity.level}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm">
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <strong>Coverage:</strong> {(active as any).severity.relative_area_pct}% of image area ({(active as any).severity.insect_count} insect(s))
+                  </p>
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{(active as any).severity.basis}</p>
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  <p className="mt-1 text-[11px] italic text-slate-400">{(active as any).severity.disclaimer}</p>
+                </div>
+              )}
+
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              {(active as any).image_quality && (
+                <div className="rounded-2xl border border-emerald-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase text-slate-500">Image Quality (OpenCV Laplacian)</p>
+                    <span className="rounded-full bg-blue-100 px-3 py-0.5 text-xs font-bold text-blue-800">
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      {(active as any).image_quality.quality_status}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm">
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <strong>Sharpness Score:</strong> {(active as any).image_quality.blur_score}
+                  </p>
+                  {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    {(active as any).image_quality.warning || 'Image sharpness is acceptable for analysis.'}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
           {active.objects.length > 0 && (
             <div className="overflow-x-auto rounded-2xl border border-emerald-100 bg-white dark:border-slate-800 dark:bg-slate-900">
