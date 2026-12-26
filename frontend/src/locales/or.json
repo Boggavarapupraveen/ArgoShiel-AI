@@ -1,0 +1,19 @@
+{
+  "nav.home": "ହୋମ୍",
+  "nav.detect": "କୀଟ ଚିହ୍ନଟ",
+  "nav.library": "କୀଟ ତଥ୍ୟ",
+  "nav.how": "କିପରି କାମ କରେ",
+  "nav.assistant": "AI ସହାୟକ",
+  "nav.about": "ଆମ ବିଷୟରେ",
+  "nav.login": "ଲଗଇନ୍",
+  "nav.register": "ଆରମ୍ଭ କରନ୍ତୁ",
+  "nav.dashboard": "ଡ୍ୟାସବୋର୍ଡ",
+  "hero.title": "ସ୍ମାର୍ଟ ଚାଷ ପାଇଁ AI ଫସଲ ସୁରକ୍ଷା",
+  "hero.cta_detect": "ଏବେ ଚିହ୍ନଟ କରନ୍ତୁ",
+  "hero.cta_explore": "ପ୍ରଯୁକ୍ତିବିଦ୍ୟା ଦେଖନ୍ତୁ",
+  "auth.login_title": "ଆପଣଙ୍କ ଆକାଉଣ୍ଟରେ ଲଗଇନ୍ କରନ୍ତୁ",
+  "auth.register_title": "ନୂଆ ଆକାଉଣ୍ଟ ତିଆରି କରନ୍ତୁ",
+  "status.known": "ଜଣାଶୁଣା କୀଟ",
+  "status.unknown": "ଅଜଣା କୀଟ – ବିଶେଷଜ୍ଞଙ୍କ ପରାମର୍ଶ ଆବଶ୍ୟକ।",
+  "status.uncertain": "ସଠିକ୍ ଚିହ୍ନଟ ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ସ୍ପଷ୍ଟ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ।"
+}

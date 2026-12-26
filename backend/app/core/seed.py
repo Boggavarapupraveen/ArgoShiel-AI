@@ -306,6 +306,44 @@ PESTS_SEED = [
         "biological": ["Essential ecosystem service provider"],
         "source": "ICAR-All India Coordinated Research Project on Honeybees & Pollinators",
     },
+    {
+        "class_index": 10,
+        "common_name": "Green Leafhopper",
+        "scientific_name": "Nephotettix virescens",
+        "is_supported": True,
+        "is_beneficial": False,
+        "crops": ["Rice"],
+        "ident": "Small bright green wedge-shaped leafhopper (3-5 mm), often with black spots on forewings in males.",
+        "life_cycle": "Egg in leaf sheath (6-8 days) -> 5 nymphal instars (12-16 days) -> Adult (15-25 days).",
+        "damage": "Sucks sap from rice leaves and transmits Rice Tungro Virus disease.",
+        "symptoms": "Yellow-orange discoloration of leaves starting from tips, stunted growth, and reduced tillering.",
+        "monitoring": "Use light traps and sweep nets across rice fields; inspect leaf undersides weekly.",
+        "etl": "2-5 leafhoppers per hill in tungro-endemic areas; 10-20 per hill in other areas (ICAR-IIRR).",
+        "preventive": ["Use tungro-resistant rice varieties", "Remove grassy weed hosts around bunds", "Synchronize planting"],
+        "cultural": ["Avoid excessive nitrogen fertilizer", "Maintain balanced spacing for aeration"],
+        "mechanical": ["Install light traps (1/acre) to monitor and trap adults"],
+        "biological": ["Conserve wolf spiders, mirid bugs, and ladybird beetles", "Spray Neem Seed Kernel Extract (NSKE 5%)"],
+        "source": "ICAR-Indian Institute of Rice Research (IIRR)",
+    },
+    {
+        "class_index": 11,
+        "common_name": "Rice Bug",
+        "scientific_name": "Leptocorisa acuta",
+        "is_supported": True,
+        "is_beneficial": False,
+        "crops": ["Rice"],
+        "ident": "Slender brownish-green bug (~15 mm) with long legs and antennae; emits a strong offensive odour when disturbed.",
+        "life_cycle": "Egg row on leaf blade (6-8 days) -> 5 nymphal instars (18-25 days) -> Adult (30-60 days).",
+        "damage": "Sucks milky sap from developing rice grains during the milky/dough stage.",
+        "symptoms": "Empty, chaffy, or shrivelled grains with brownish-black feeding punctures (pecky rice).",
+        "monitoring": "Scout panicles early morning or late evening during flowering to milky stage.",
+        "etl": "1-2 bugs per hill during flowering/milky stage (ICAR-IIRR).",
+        "preventive": ["Keep bunds clean of flowering grasses (Echinochloa)", "Synchronous flowering in nearby plots"],
+        "cultural": ["Use clean seed and avoid staggered transplanting"],
+        "mechanical": ["Collect bugs with sweep net or hang decaying crab/fish bait traps on field borders"],
+        "biological": ["Conserve egg parasitoids (Gryon nixoni) and spiders", "Spray neem oil or Beauveria bassiana at early stage"],
+        "source": "ICAR-Indian Institute of Rice Research (IIRR)",
+    },
 ]
 
 
@@ -335,46 +373,48 @@ def seed_database(db: Session) -> None:
         if name not in existing_crop_names:
             db.add(Crop(name=name, scientific_name=sci, season=season, description=desc))
 
-    if db.query(PestClass).count() == 0:
-        for item in PESTS_SEED:
-            pc = PestClass(
-                class_index=item["class_index"],
-                common_name=item["common_name"],
-                scientific_name=item["scientific_name"],
-                is_supported_model_class=item["is_supported"],
-                is_beneficial=item["is_beneficial"],
-                confidence_threshold=0.55,
-                distance_threshold=0.45,
+    existing_pest_names = {p.common_name for p in db.query(PestClass).all()}
+    for item in PESTS_SEED:
+        if item["common_name"] in existing_pest_names:
+            continue
+        pc = PestClass(
+            class_index=item["class_index"],
+            common_name=item["common_name"],
+            scientific_name=item["scientific_name"],
+            is_supported_model_class=item["is_supported"],
+            is_beneficial=item["is_beneficial"],
+            confidence_threshold=0.55,
+            distance_threshold=0.45,
+        )
+        db.add(pc)
+        db.flush()
+        db.add(
+            PestInformation(
+                pest_class_id=pc.id,
+                affected_crops=item["crops"],
+                identification_characteristics=item["ident"],
+                life_cycle=item["life_cycle"],
+                typical_damage=item["damage"],
+                symptoms=item["symptoms"],
+                monitoring_techniques=item["monitoring"],
+                economic_threshold=item["etl"],
             )
-            db.add(pc)
-            db.flush()
-            db.add(
-                PestInformation(
-                    pest_class_id=pc.id,
-                    affected_crops=item["crops"],
-                    identification_characteristics=item["ident"],
-                    life_cycle=item["life_cycle"],
-                    typical_damage=item["damage"],
-                    symptoms=item["symptoms"],
-                    monitoring_techniques=item["monitoring"],
-                    economic_threshold=item["etl"],
-                )
+        )
+        db.add(
+            ManagementRecommendation(
+                pest_class_id=pc.id,
+                preventive_measures=item["preventive"],
+                cultural_control=item["cultural"],
+                mechanical_control=item["mechanical"],
+                biological_control=item["biological"],
+                chemical_control_notes=(
+                    "Beneficial species: chemical control strictly contraindicated."
+                    if item["is_beneficial"]
+                    else "Consult CIB&RC registered labels or an agricultural officer if ETL is exceeded after non-chemical IPM."
+                ),
+                source_reference=item["source"],
             )
-            db.add(
-                ManagementRecommendation(
-                    pest_class_id=pc.id,
-                    preventive_measures=item["preventive"],
-                    cultural_control=item["cultural"],
-                    mechanical_control=item["mechanical"],
-                    biological_control=item["biological"],
-                    chemical_control_notes=(
-                        "Beneficial species: chemical control strictly contraindicated."
-                        if item["is_beneficial"]
-                        else "Consult CIB&RC registered labels or an agricultural officer if ETL is exceeded after non-chemical IPM."
-                    ),
-                    source_reference=item["source"],
-                )
-            )
+        )
 
     if db.query(ModelVersion).count() == 0:
         db.add(

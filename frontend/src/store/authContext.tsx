@@ -47,7 +47,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (email: string, password: string) => {
-    const { data } = await api.post('/auth/login', { email, password });
+    const { data } = await api.post('/auth/login', { email: email.trim().toLowerCase(), password });
     localStorage.setItem('agroshield_access_token', data.access_token);
     localStorage.setItem('agroshield_refresh_token', data.refresh_token);
     setUser(data.user);
@@ -60,7 +60,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role: string;
     preferred_language: string;
   }) => {
-    const { data } = await api.post('/auth/register', payload);
+    const { data } = await api.post('/auth/register', {
+      ...payload,
+      email: payload.email.trim().toLowerCase(),
+      full_name: payload.full_name.trim(),
+    });
     localStorage.setItem('agroshield_access_token', data.access_token);
     localStorage.setItem('agroshield_refresh_token', data.refresh_token);
     setUser(data.user);

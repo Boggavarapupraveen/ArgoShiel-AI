@@ -1,0 +1,17 @@
+{
+  "model_architecture": "yolo26n-cls.pt",
+  "weights_path": "machine_learning\\weights\\agroshield_yolo_cls.pt",
+  "prototypes_path": "machine_learning\\weights\\cls_prototypes.npz",
+  "imgsz": 224,
+  "classes": [
+    "green_leafhopper",
+    "planthopper",
+    "rice_bug",
+    "rice_leaf_roller",
+    "rice_stem_borer"
+  ],
+  "test_accuracy": 0.551,
+  "test_samples": 49,
+  "avg_latency_ms": 13.68,
+  "model_size_mb": 3.05
+}

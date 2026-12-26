@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Menu, X, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../store/authContext';
+import { SUPPORTED_LANGUAGES, LangCode, useLanguage } from '../store/languageContext';
 
 export const Navbar: React.FC = () => {
   const { user } = useAuth();
+  const { lang, setLang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
 
@@ -14,12 +16,12 @@ export const Navbar: React.FC = () => {
   };
 
   const links = [
-    { label: 'Home', href: '/' },
-    { label: 'Pest Detection', href: '/dashboard/detect' },
-    { label: 'Pest Library', href: '/pest-library' },
-    { label: 'How It Works', href: '/#how-it-works' },
-    { label: 'AI Assistant', href: '/dashboard/assistant' },
-    { label: 'About', href: '/#about' },
+    { label: t('nav.home'), href: '/' },
+    { label: t('nav.detect'), href: '/dashboard/detect' },
+    { label: t('nav.library'), href: '/pest-library' },
+    { label: t('nav.how'), href: '/#how-it-works' },
+    { label: t('nav.assistant'), href: '/dashboard/assistant' },
+    { label: t('nav.about'), href: '/#about' },
   ];
 
   return (
@@ -59,6 +61,16 @@ export const Navbar: React.FC = () => {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value as LangCode)}
+            aria-label="Select Language"
+            className="rounded-lg border border-emerald-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {SUPPORTED_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
           <button
             onClick={toggleTheme}
             className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -67,25 +79,33 @@ export const Navbar: React.FC = () => {
             {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
           {user ? (
-            <Link
-              to="/dashboard"
-              className="rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-            >
-              Dashboard
-            </Link>
+            <>
+              <Link
+                to="/login"
+                className="rounded-xl px-3.5 py-2 text-sm font-semibold text-[#166534] hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-slate-800"
+              >
+                {t('nav.login')}
+              </Link>
+              <Link
+                to="/dashboard"
+                className="rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+              >
+                {t('nav.dashboard')}
+              </Link>
+            </>
           ) : (
             <>
               <Link
                 to="/login"
                 className="rounded-xl px-4 py-2 text-sm font-semibold text-[#166534] hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-slate-800"
               >
-                Login
+                {t('nav.login')}
               </Link>
               <Link
                 to="/register"
                 className="rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-800"
               >
-                Get Started
+                {t('nav.register')}
               </Link>
             </>
           )}

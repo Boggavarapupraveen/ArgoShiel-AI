@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './store/authContext';
+import { LanguageProvider } from './store/languageContext';
 import { ToastProvider } from './components/ToastProvider';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { LandingPage } from './pages/LandingPage';
@@ -37,9 +38,10 @@ const PublicLibraryWrapper: React.FC = () => (
 
 export function App() {
   return (
-    <AuthProvider>
-      <ToastProvider>
-        <BrowserRouter>
+    <LanguageProvider>
+      <AuthProvider>
+        <ToastProvider>
+          <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/pest-library" element={<PublicLibraryWrapper />} />
@@ -74,6 +76,7 @@ export function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+    </LanguageProvider>
   );
 }
 

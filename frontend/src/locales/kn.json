@@ -1,0 +1,19 @@
+{
+  "nav.home": "ಮುಖಪುಟ",
+  "nav.detect": "ಕೀಟ ಪತ್ತೆ",
+  "nav.library": "ಕೀಟ ಮಾಹಿತಿ",
+  "nav.how": "ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
+  "nav.assistant": "AI ಸಹಾಯಕ",
+  "nav.about": "ನಮ್ಮ ಬಗ್ಗೆ",
+  "nav.login": "ಲಾಗಿನ್",
+  "nav.register": "ಪ್ರಾರಂಭಿಸಿ",
+  "nav.dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "hero.title": "ಸ್ಮಾರ್ಟ್ ಕೃಷಿಗಾಗಿ AI ಬೆಳೆ ರಕ್ಷಣೆ",
+  "hero.cta_detect": "ಈಗ ಕೀಟ ಪತ್ತೆಮಾಡಿ",
+  "hero.cta_explore": "ತಂತ್ರಜ್ಞಾನ ನೋಡಿ",
+  "auth.login_title": "ನಿಮ್ಮ ಖಾತೆಗೆ ಲಾಗಿನ್ ಮಾಡಿ",
+  "auth.register_title": "ಹೊಸ ಖಾತೆ ರಚಿಸಿ",
+  "status.known": "ತಿಳಿದಿರುವ ಕೀಟ",
+  "status.unknown": "ಅಜ್ಞಾತ ಕೀಟ – ತಜ್ಞರ ಗುರುತಿಸುವಿಕೆ ಅಗತ್ಯ.",
+  "status.uncertain": "ಸ್ಪಷ್ಟವಾಗಿ ಗುರುತಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ."
+}

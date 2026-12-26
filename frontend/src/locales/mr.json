@@ -1,0 +1,19 @@
+{
+  "nav.home": "मुख्यपृष्ठ",
+  "nav.detect": "कीड ओळख",
+  "nav.library": "कीड माहिती",
+  "nav.how": "कसे कार्य करते",
+  "nav.assistant": "AI सहाय्यक",
+  "nav.about": "आमच्याबद्दल",
+  "nav.login": "लॉगिन",
+  "nav.register": "सुरू करा",
+  "nav.dashboard": "डॅशबोर्ड",
+  "hero.title": "स्मार्ट शेतीसाठी AI पीक संरक्षण",
+  "hero.cta_detect": "आता कीड ओळखा",
+  "hero.cta_explore": "तंत्रज्ञान पहा",
+  "auth.login_title": "तुमच्या खात्यात लॉगिन करा",
+  "auth.register_title": "नवीन खाते तयार करा",
+  "status.known": "ज्ञात कीड",
+  "status.unknown": "अज्ञात कीड – तज्ञांची ओळख आवश्यक.",
+  "status.uncertain": "अचूक ओळख होऊ शकली नाही. कृपया स्पष्ट फोटो अपलोड करा."
+}

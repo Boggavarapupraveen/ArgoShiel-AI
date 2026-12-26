@@ -1,0 +1,19 @@
+{
+  "nav.home": "ਹੋਮ",
+  "nav.detect": "ਕੀੜੇ ਪਛਾਣ",
+  "nav.library": "ਕੀੜੇ ਜਾਣਕਾਰੀ",
+  "nav.how": "ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
+  "nav.assistant": "AI ਸਹਾਇਕ",
+  "nav.about": "ਸਾਡੇ ਬਾਰੇ",
+  "nav.login": "ਲੌਗਇਨ",
+  "nav.register": "ਸ਼ੁਰੂ ਕਰੋ",
+  "nav.dashboard": "ਡੈਸ਼ਬੋਰਡ",
+  "hero.title": "ਸਮਾਰਟ ਖੇਤੀ ਲਈ AI ਫ਼ਸਲ ਸੁਰੱਖਿਆ",
+  "hero.cta_detect": "ਹੁਣ ਕੀੜੇ ਪਛਾਣੋ",
+  "hero.cta_explore": "ਤਕਨਾਲੋਜੀ ਦੇਖੋ",
+  "auth.login_title": "ਆਪਣੇ ਖਾਤੇ ਵਿੱਚ ਲੌਗਇਨ ਕਰੋ",
+  "auth.register_title": "ਨਵਾਂ ਖਾਤਾ ਬਣਾਓ",
+  "status.known": "ਜਾਣਿਆ ਕੀੜਾ",
+  "status.unknown": "ਅਣਜਾਣ ਕੀੜਾ – ਮਾਹਿਰ ਦੀ ਸਲਾਹ ਲੋੜੀਂਦੀ ਹੈ।",
+  "status.uncertain": "ਪੂਰੀ ਪਛਾਣ ਨਹੀਂ ਹੋ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਸਾਫ਼ ਫ਼ੋਟੋ ਅੱਪਲੋਡ ਕਰੋ।"
+}

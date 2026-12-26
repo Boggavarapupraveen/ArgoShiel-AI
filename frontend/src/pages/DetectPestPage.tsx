@@ -17,6 +17,54 @@ import { DetectionSession } from '../types';
 import { useToast } from '../components/ToastProvider';
 import { CROP_CATEGORIES } from '../utils/crops';
 
+const UI_LANG_LABELS = {
+  en: {
+    heading: 'Detected Issue & Recommended Solution',
+    selectLang: 'Language:',
+    detailsTitle: 'Full Pest Details',
+    preventive: 'Preventive Measures',
+    biological: 'Biological Control (Recommended First)',
+    cultural: 'Cultural Control',
+    mechanical: 'Mechanical Control',
+    bioIpm: 'Biological & IPM Solution',
+    chemSpray: 'Chemical Spray (Last Resort)',
+    advantages: 'Advantages',
+    disadvantages: 'Disadvantages',
+    chemStatus: 'Chemical Spray Status',
+    download: 'Download Report',
+  },
+  hi: {
+    heading: 'पहचाने गए कीट / रोग एवं समाधान',
+    selectLang: 'भाषा:',
+    detailsTitle: 'कीट की पूरी जानकारी',
+    preventive: 'रोकथाम के उपाय',
+    biological: 'जैविक नियंत्रण (प्रथम प्राथमिकता)',
+    cultural: 'कृषिगत नियंत्रण',
+    mechanical: 'यांत्रिक नियंत्रण',
+    bioIpm: 'जैविक एवं IPM समाधान',
+    chemSpray: 'रासायनिक छिड़काव (अंतिम विकल्प)',
+    advantages: 'लाभ',
+    disadvantages: 'हानियाँ',
+    chemStatus: 'रासायनिक छिड़काव सुरक्षा स्थिति',
+    download: 'रिपोर्ट डाउनलोड करें',
+  },
+  te: {
+    heading: 'గుర్తించిన పురుగు / తెగులు & పరిష్కారం',
+    selectLang: 'భాష:',
+    detailsTitle: 'పురుగు పూర్తి వివరాలు',
+    preventive: 'నివారణ చర్యలు',
+    biological: 'జీవ నియంత్రణ (మొదటి ప్రాధాన్యత)',
+    cultural: 'వ్యవసాయ పద్ధతులు',
+    mechanical: 'యాంత్రిక నియంత్రణ',
+    bioIpm: 'జీవ & IPM పరిష్కారం',
+    chemSpray: 'రసాయన స్ప్రే (చివరి ప్రత్యామ్నాయం)',
+    advantages: 'ప్రయోజనాలు',
+    disadvantages: 'నష్టాలు',
+    chemStatus: 'రసాయన స్ప్రే భద్రతా స్థితి',
+    download: 'రిపోర్ట్ డౌన్‌లోడ్',
+  },
+} as const;
+
 export const DetectPestPage: React.FC = () => {
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -31,6 +79,7 @@ export const DetectPestPage: React.FC = () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [solution, setSolution] = useState<any>(null);
   const [solutionLoading, setSolutionLoading] = useState(false);
+  const [reportLang, setReportLang] = useState<'en' | 'hi' | 'te'>('en');
 
   const active = results[activeIdx];
 
@@ -108,11 +157,11 @@ export const DetectPestPage: React.FC = () => {
   };
 
   const downloadReport = async (sessionId: number) => {
-    const res = await api.get(`/reports/detection/${sessionId}`, { responseType: 'blob' });
+    const res = await api.get(`/reports/detection/${sessionId}?lang=${reportLang}`, { responseType: 'blob' });
     const url = URL.createObjectURL(res.data);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `AgroShield_Detection_Report_${sessionId}.pdf`;
+    a.download = `AgroShield_Detection_Report_${sessionId}_${reportLang}.pdf`;
     a.click();
   };
 
@@ -218,6 +267,37 @@ export const DetectPestPage: React.FC = () => {
             </div>
           )}
 
+          {/* Language Bar (Only English, Hindi, Telugu) — shown immediately after Analyze */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase text-slate-500">{UI_LANG_LABELS[reportLang].selectLang}</span>
+              {([
+                { code: 'en', label: 'English' },
+                { code: 'hi', label: 'हिन्दी (Hindi)' },
+                { code: 'te', label: 'తెలుగు (Telugu)' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.code}
+                  type="button"
+                  onClick={() => setReportLang(opt.code)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    reportLang === opt.code
+                      ? 'bg-[#166534] text-white shadow-sm'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-emerald-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={() => downloadReport(active.id)}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#166534] px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            >
+              <Download className="h-3.5 w-3.5" /> {UI_LANG_LABELS[reportLang].download}
+            </button>
+          </div>
+
           {/* Decision Banner */}
           <div
             className={`rounded-2xl border p-4 ${
@@ -310,7 +390,7 @@ export const DetectPestPage: React.FC = () => {
           <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm dark:border-emerald-900 dark:bg-slate-900">
             <h2 className="text-base font-bold flex items-center gap-2 text-[#166534] dark:text-emerald-400">
               <FlaskConical className="h-5 w-5" />
-              Detected Issue &amp; Recommended Solution
+              {UI_LANG_LABELS[reportLang].heading}
             </h2>
 
             {solutionLoading ? (
@@ -321,24 +401,54 @@ export const DetectPestPage: React.FC = () => {
                 <p>If your crop leaves show spots, yellowing, or wilting, upload a closer well-lit photo of the affected leaf or insect, or describe the symptoms to AgroBot.</p>
               </div>
             ) : solution?.ipm_recommendations ? (
-              <div className="mt-3 space-y-3 text-sm">
+              <div className="mt-3 space-y-4 text-sm">
                 <div>
-                  <p className="font-bold text-base">
-                    {solution.ipm_recommendations.pest_common_name}{' '}
-                    <span className="text-xs font-normal italic text-slate-500">
-                      ({solution.ipm_recommendations.scientific_name})
-                    </span>
-                  </p>
-                  {solution.ipm_recommendations.economic_threshold && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-base">
+                      {solution.ipm_recommendations.pest_common_name}{' '}
+                      <span className="text-xs font-normal italic text-slate-500">
+                        ({solution.ipm_recommendations.scientific_name})
+                      </span>
+                    </p>
+                    {solution.ipm_recommendations.is_uncertain_candidate && (
+                      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                        Closest Match — Confirm Identification
+                      </span>
+                    )}
+                  </div>
+                  {solution.ipm_recommendations.affected_crops?.length > 0 && (
                     <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                      <strong>Economic Threshold (ETL):</strong> {solution.ipm_recommendations.economic_threshold}
+                      <strong>Affected Crops:</strong> {solution.ipm_recommendations.affected_crops.join(', ')}
                     </p>
                   )}
                 </div>
 
+                {/* Full Pest Details */}
+                <div className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs md:grid-cols-2 dark:border-slate-700 dark:bg-slate-800/60">
+                  {solution.ipm_recommendations.identification_characteristics && (
+                    <p><strong>Identification:</strong> {solution.ipm_recommendations.identification_characteristics}</p>
+                  )}
+                  {solution.ipm_recommendations.life_cycle && (
+                    <p><strong>Life Cycle:</strong> {solution.ipm_recommendations.life_cycle}</p>
+                  )}
+                  {solution.ipm_recommendations.typical_damage && (
+                    <p><strong>Typical Damage:</strong> {solution.ipm_recommendations.typical_damage}</p>
+                  )}
+                  {solution.ipm_recommendations.symptoms && (
+                    <p><strong>Symptoms:</strong> {solution.ipm_recommendations.symptoms}</p>
+                  )}
+                  {solution.ipm_recommendations.monitoring_techniques && (
+                    <p><strong>Monitoring:</strong> {solution.ipm_recommendations.monitoring_techniques}</p>
+                  )}
+                  {solution.ipm_recommendations.economic_threshold && (
+                    <p><strong>Economic Threshold (ETL):</strong> {solution.ipm_recommendations.economic_threshold}</p>
+                  )}
+                </div>
+
+                {/* IPM Solutions */}
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">Preventive Measures</p>
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">{UI_LANG_LABELS[reportLang].preventive}</p>
                     <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
                       {(solution.ipm_recommendations.preventive_measures || []).map((item: string) => (
                         <li key={item}>{item}</li>
@@ -346,7 +456,7 @@ export const DetectPestPage: React.FC = () => {
                     </ul>
                   </div>
                   <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
-                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">Biological Control (Recommended First)</p>
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">{UI_LANG_LABELS[reportLang].biological}</p>
                     <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
                       {(solution.ipm_recommendations.biological_control || []).map((item: string) => (
                         <li key={item}>{item}</li>
@@ -354,7 +464,7 @@ export const DetectPestPage: React.FC = () => {
                     </ul>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Cultural Control</p>
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">{UI_LANG_LABELS[reportLang].cultural}</p>
                     <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
                       {(solution.ipm_recommendations.cultural_control || []).map((item: string) => (
                         <li key={item}>{item}</li>
@@ -362,7 +472,7 @@ export const DetectPestPage: React.FC = () => {
                     </ul>
                   </div>
                   <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
-                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">Mechanical Control</p>
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">{UI_LANG_LABELS[reportLang].mechanical}</p>
                     <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
                       {(solution.ipm_recommendations.mechanical_control || []).map((item: string) => (
                         <li key={item}>{item}</li>
@@ -371,9 +481,52 @@ export const DetectPestPage: React.FC = () => {
                   </div>
                 </div>
 
+                {/* Advantages & Disadvantages Comparison */}
+                {solution.ipm_recommendations.advantages_disadvantages && (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs dark:border-emerald-900 dark:bg-slate-900">
+                      <p className="font-bold text-[#166534] dark:text-emerald-400">Biological &amp; IPM Solution</p>
+                      <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">Advantages:</p>
+                      <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                        {(solution.ipm_recommendations.advantages_disadvantages.biological_ipm?.advantages || []).map((a: string) => (
+                          <li key={a}>{a}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 font-semibold text-amber-700 dark:text-amber-300">Disadvantages:</p>
+                      <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                        {(solution.ipm_recommendations.advantages_disadvantages.biological_ipm?.disadvantages || []).map((d: string) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-xs dark:border-amber-900 dark:bg-slate-900">
+                      <p className="font-bold text-amber-700 dark:text-amber-400">Chemical Spray (Last Resort)</p>
+                      <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">Advantages:</p>
+                      <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                        {(solution.ipm_recommendations.advantages_disadvantages.chemical_spray?.advantages || []).map((a: string) => (
+                          <li key={a}>{a}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 font-semibold text-red-600 dark:text-red-400">Disadvantages:</p>
+                      <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                        {(solution.ipm_recommendations.advantages_disadvantages.chemical_spray?.disadvantages || []).map((d: string) => (
+                          <li key={d}>{d}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {/* Chemical Spray Safety Gate */}
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
-                  <strong>Safety Note:</strong> {solution.safety_notice}
+                  <p><strong>Chemical Spray Status:</strong> {solution.chemical_allowed ? 'Verified CIB&RC products eligible (use only above ETL).' : 'Locked — requires confirmed identification & CIB&RC label verification.'}</p>
+                  <p className="mt-1">{solution.safety_notice}</p>
+                  {solution.ipm_recommendations.chemical_control_notes && (
+                    <p className="mt-1 italic">{solution.ipm_recommendations.chemical_control_notes}</p>
+                  )}
                 </div>
+
                 <p className="text-[11px] text-slate-500">
                   Source: {solution.ipm_recommendations.source_reference}
                 </p>
@@ -412,12 +565,24 @@ export const DetectPestPage: React.FC = () => {
             >
               <Bot className="h-4 w-4" /> Ask AI Assistant
             </button>
-            <button
-              onClick={() => downloadReport(active.id)}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#166534] px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-            >
-              <Download className="h-4 w-4" /> Download Report
-            </button>
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white p-1 dark:border-slate-700 dark:bg-slate-900">
+              <select
+                value={reportLang}
+                onChange={(e) => setReportLang(e.target.value as 'en' | 'hi' | 'te')}
+                aria-label="Report Language"
+                className="rounded-lg bg-transparent px-2 py-1 text-xs font-semibold outline-none dark:text-slate-100"
+              >
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+              </select>
+              <button
+                onClick={() => downloadReport(active.id)}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#166534] px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-emerald-800"
+              >
+                <Download className="h-4 w-4" /> Download Report
+              </button>
+            </div>
             <button
               onClick={() => requestExpert(active.id)}
               className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-600"

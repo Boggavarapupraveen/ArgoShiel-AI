@@ -1,0 +1,19 @@
+{
+  "nav.home": "હોમ",
+  "nav.detect": "જીવાત ઓળખ",
+  "nav.library": "જીવાત માહિતી",
+  "nav.how": "કેવી રીતે કામ કરે છે",
+  "nav.assistant": "AI સહાયક",
+  "nav.about": "અમારા વિશે",
+  "nav.login": "લોગિન",
+  "nav.register": "શરૂ કરો",
+  "nav.dashboard": "ડેશબોર્ડ",
+  "hero.title": "સ્માર્ટ ખેતી માટે AI પાક સંરક્ષણ",
+  "hero.cta_detect": "હવે જીવાત ઓળખો",
+  "hero.cta_explore": "ટેકનોલોજી જાણો",
+  "auth.login_title": "તમારા ખાતામાં લોગિન કરો",
+  "auth.register_title": "નવું ખાતું બનાવો",
+  "status.known": "જાણીતી જીવાત",
+  "status.unknown": "અજાણી જીવાત – નિષ્ણાતની ઓળખ જરૂરી.",
+  "status.uncertain": "ચોક્કસ ઓળખ થઈ શકી નથી. કૃપા કરીને સ્પષ્ટ ફોટો અપલોડ કરો."
+}

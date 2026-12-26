@@ -75,6 +75,12 @@ class DetectionSessionOut(BaseModel):
     annotated_image_url: Optional[str]
     created_at: datetime
     objects: List[DetectionObjectOut] = []
+    success: bool = True
+    detection_status: str = "completed"
+    classification: str = "unknown"
+    image_quality: Optional[Dict[str, Any]] = None
+    severity: Optional[Dict[str, Any]] = None
+    expert_referral: bool = False
 
 
 class RecommendationRequest(BaseModel):

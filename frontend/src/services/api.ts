@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  baseURL: BASE_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -16,12 +18,18 @@ api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retry) {
+    const reqUrl: string = original?.url || '';
+    const isAuthEndpoint =
+      reqUrl.includes('/auth/login') ||
+      reqUrl.includes('/auth/register') ||
+      reqUrl.includes('/auth/refresh');
+
+    if (error.response?.status === 401 && !original?._retry && !isAuthEndpoint) {
       original._retry = true;
       const refresh = localStorage.getItem('agroshield_refresh_token');
       if (refresh) {
         try {
-          const { data } = await axios.post('/api/v1/auth/refresh', { refresh_token: refresh });
+          const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refresh_token: refresh });
           localStorage.setItem('agroshield_access_token', data.access_token);
           localStorage.setItem('agroshield_refresh_token', data.refresh_token);
           original.headers.Authorization = `Bearer ${data.access_token}`;

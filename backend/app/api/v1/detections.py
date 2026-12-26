@@ -15,6 +15,9 @@ from ...models.models import (
 )
 from ...schemas.schemas import DetectionObjectOut, DetectionSessionOut
 from ...services.detection_service import detector_service
+from ...services.blur_detection import calculate_blur_score
+from ...services.severity import estimate_severity
+import cv2
 from ..deps import get_current_user
 
 router = APIRouter(tags=["Detection"])
@@ -39,8 +42,28 @@ def _validate_image(file: UploadFile, content: bytes) -> str:
 
 
 def _serialize_session(s: DetectionSession) -> DetectionSessionOut:
-    orig_name = Path(s.original_image_path).name
+    orig_path = Path(s.original_image_path)
+    orig_name = orig_path.name
     ann_name = Path(s.annotated_image_path).name if s.annotated_image_path else None
+
+    cls_map = {
+        "known_pest": "known",
+        "unknown_insect": "unknown",
+        "uncertain_detection": "uncertain",
+        "no_insect_detected": "no_insect",
+    }
+    classification = cls_map.get(s.decision_state, "unknown")
+    expert_referral = s.decision_state in ("unknown_insect", "uncertain_detection")
+
+    image_quality = None
+    severity = None
+    if orig_path.exists():
+        img = cv2.imread(str(orig_path))
+        if img is not None:
+            image_quality = calculate_blur_score(img)
+            bboxes = [[o.bbox_x1, o.bbox_y1, o.bbox_x2, o.bbox_y2] for o in s.objects]
+            severity = estimate_severity(len(bboxes), bboxes, img.shape)
+
     return DetectionSessionOut(
         id=s.id,
         decision_state=s.decision_state,
@@ -57,6 +80,12 @@ def _serialize_session(s: DetectionSession) -> DetectionSessionOut:
         original_image_url=f"/storage/uploads/{orig_name}",
         annotated_image_url=f"/storage/uploads/{ann_name}" if ann_name else None,
         created_at=s.created_at,
+        success=True,
+        detection_status="completed",
+        classification=classification,
+        image_quality=image_quality,
+        severity=severity,
+        expert_referral=expert_referral,
         objects=[
             DetectionObjectOut(
                 id=o.id,

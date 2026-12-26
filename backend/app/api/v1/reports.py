@@ -1,14 +1,16 @@
 import csv
 import io
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, StreamingResponse
 from sqlalchemy.orm import Session
 from ...core.config import settings
 from ...core.database import get_db
 from ...models.models import DetectionSession, User
+from ...schemas.schemas import RecommendationRequest
 from ...services.report_service import generate_detection_pdf
 from ..deps import get_current_user
 from .analytics import model_performance
+from .management import get_recommendations
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -16,6 +18,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 @router.get("/detection/{session_id}")
 def download_detection_report(
     session_id: int,
+    lang: str = Query(default="en", pattern="^(en|hi|te)$"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -25,12 +28,23 @@ def download_detection_report(
     if session.user_id != current_user.id and current_user.role not in ("admin", "expert", "researcher"):
         raise HTTPException(status_code=403, detail="Not authorized to download this report")
 
-    pdf_path = settings.reports_path / f"detection_report_{session.id}.pdf"
-    generate_detection_pdf(session, current_user, pdf_path)
+    recommendation = None
+    if session.objects:
+        recommendation = get_recommendations(
+            RecommendationRequest(
+                pest_common_name=session.objects[0].label,
+                crop_name=session.crop_type,
+                decision_state=session.decision_state,
+            ),
+            db=db,
+        )
+
+    pdf_path = settings.reports_path / f"detection_report_{session.id}_{lang}.pdf"
+    generate_detection_pdf(session, current_user, pdf_path, lang=lang, recommendation=recommendation)
     return FileResponse(
         path=str(pdf_path),
         media_type="application/pdf",
-        filename=f"AgroShield_Detection_Report_{session.id}.pdf",
+        filename=f"AgroShield_Detection_Report_{session.id}_{lang}.pdf",
     )
 
 

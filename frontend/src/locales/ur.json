@@ -1,0 +1,19 @@
+{
+  "nav.home": "ہوم",
+  "nav.detect": "کیڑوں کی شناخت",
+  "nav.library": "کیڑوں کی معلومات",
+  "nav.how": "کیسے کام کرتا ہے",
+  "nav.assistant": "AI اسسٹنٹ",
+  "nav.about": "ہمارے بارے میں",
+  "nav.login": "لاگ ان",
+  "nav.register": "شروع کریں",
+  "nav.dashboard": "ڈیش بورڈ",
+  "hero.title": "اسمارٹ کاشتکاری کے لیے AI فصل تحفظ",
+  "hero.cta_detect": "ابھی شناخت کریں",
+  "hero.cta_explore": "ٹیکنالوجی دیکھیں",
+  "auth.login_title": "اپنے اکاؤنٹ میں لاگ ان کریں",
+  "auth.register_title": "نیا اکاؤنٹ بنائیں",
+  "status.known": "معلوم کیڑا",
+  "status.unknown": "نامعلوم کیڑا – ماہر کی تصدیق درکار ہے۔",
+  "status.uncertain": "واضح شناخت نہیں ہو سکی۔ براہ کرم صاف تصویر اپ لوڈ کریں۔"
+}
