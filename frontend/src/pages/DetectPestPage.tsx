@@ -591,15 +591,76 @@ export const DetectPestPage: React.FC = () => {
                 </p>
               </div>
             ) : (
-              <div className="mt-3 space-y-2 text-sm text-amber-900 dark:text-amber-200">
-                <p className="font-semibold">
-                  {solution?.safety_notice || 'Unknown or uncertain insect detected. Chemical treatment is not recommended without further identification.'}
-                </p>
-                <ul className="list-disc pl-5 space-y-1 text-xs text-slate-700 dark:text-slate-300">
-                  <li>Do <strong>not</strong> spray broad-spectrum pesticides — this insect may be a beneficial pollinator or predator.</li>
-                  <li>Retake a sharper close-up photo in natural daylight if blurry or dark.</li>
-                  <li>Click <strong>Request Expert Review</strong> below to get a verified identification and solution from an agricultural officer.</li>
-                </ul>
+              <div className="mt-3 space-y-4 text-sm">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+                  <p className="font-semibold">
+                    {solution?.safety_notice || 'Unknown or uncertain insect detected. Chemical treatment is not recommended without further identification.'}
+                  </p>
+                </div>
+
+                {/* Safe Non-Chemical IPM Solutions & Suggestions */}
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">{UI_LANG_LABELS[reportLang].preventive}</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      <li>Keep field bunds free of weed hosts</li>
+                      <li>Install yellow/blue sticky traps or light traps for monitoring</li>
+                      <li>Maintain balanced fertilizer and proper spacing</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30">
+                    <p className="text-xs font-bold uppercase text-[#166534] dark:text-emerald-300">{UI_LANG_LABELS[reportLang].biological}</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      <li>Conserve beneficial predators (ladybirds, spiders, mirid bugs)</li>
+                      <li>Protect honeybees — avoid broad-spectrum sprays until confirmed</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">{UI_LANG_LABELS[reportLang].cultural}</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      <li>Retake a sharper close-up photo in natural daylight</li>
+                      <li>Scout undersides of leaves and stems early in the morning</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800">
+                    <p className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">{UI_LANG_LABELS[reportLang].mechanical}</p>
+                    <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs">
+                      <li>Collect visible unknown specimens for expert inspection</li>
+                      <li>Click <strong>Request Expert Review</strong> below for verified ID</li>
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Advantages & Disadvantages Comparison */}
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-xl border border-emerald-200 bg-white p-3.5 text-xs dark:border-emerald-900 dark:bg-slate-900">
+                    <p className="font-bold text-[#166534] dark:text-emerald-400">{UI_LANG_LABELS[reportLang].bioIpm}</p>
+                    <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">{UI_LANG_LABELS[reportLang].advantages}:</p>
+                    <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                      <li>Protects beneficial pollinators (honeybees) and natural predators.</li>
+                      <li>Zero chemical residue risk on crops, soil, or water.</li>
+                      <li>Safe to apply immediately while awaiting expert confirmation.</li>
+                    </ul>
+                    <p className="mt-2 font-semibold text-amber-700 dark:text-amber-300">{UI_LANG_LABELS[reportLang].disadvantages}:</p>
+                    <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                      <li>Slower knockdown than targeted chemical treatments.</li>
+                      <li>Requires regular field scouting and photo monitoring.</li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-amber-200 bg-white p-3.5 text-xs dark:border-amber-900 dark:bg-slate-900">
+                    <p className="font-bold text-amber-700 dark:text-amber-400">{UI_LANG_LABELS[reportLang].chemSpray}</p>
+                    <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-300">{UI_LANG_LABELS[reportLang].advantages}:</p>
+                    <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                      <li>Effective ONLY after exact pest species &amp; ETL are confirmed.</li>
+                    </ul>
+                    <p className="mt-2 font-semibold text-red-600 dark:text-red-400">{UI_LANG_LABELS[reportLang].disadvantages}:</p>
+                    <ul className="list-disc pl-4 space-y-0.5 mt-0.5">
+                      <li>Spraying blindly on unknown insects kills beneficial species.</li>
+                      <li>Wastes money and accelerates pest resistance.</li>
+                      <li>Creates unnecessary chemical residue and safety hazards.</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             )}
           </div>

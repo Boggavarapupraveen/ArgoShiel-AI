@@ -5,6 +5,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
     plan: free
+    autoDeploy: true
     healthCheckPath: /health
     envVars:
       - key: APP_ENV
